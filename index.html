@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق باحث - تعلم البحث والمصادر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2E86AB;
+            --secondary: #A23B72;
+            --accent: #F18F01;
+            --light: #F7F9FC;
+            --dark: #2B2D42;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #F44336;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light) 0%, #E0E7FF 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item:hover {
+            background: var(--light);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-icon {
+            margin-left: 10px;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a6a8a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7c2a56;
+            transform: translateY(-2px);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .game-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: var(--accent);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .progress-container {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--success);
+            width: 60%;
+            transition: width 0.5s;
+        }
+
+        .achievement-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-left: 15px;
+            color: var(--accent);
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #f5f5f5;
+        }
+
+        .quiz-option.correct {
+            background: var(--success);
+            color: white;
+        }
+
+        .quiz-option.incorrect {
+            background: var(--danger);
+            color: white;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            color: var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin-left: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+            
+            .main-content {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>تطبيق "باحث" التفاعلي</h1>
+            <p class="subtitle">تعلم منهجية البحث والمصادر بطريقة مسلية</p>
+        </header>
+
+        <div class="app-container">
+            <div class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-target="welcome">
+                        <span class="nav-icon">🏠</span> الرئيسية
+                    </li>
+                    <li class="nav-item" data-target="lessons">
+                        <span class="nav-icon">📚</span> الدروس التفاعلية
+                    </li>
+                    <li class="nav-item" data-target="games">
+                        <span class="nav-icon">🎮</span> الألعاب والتحديات
+                    </li>
+                    <li class="nav-item" data-target="quiz">
+                        <span class="nav-icon">❓</span> اختبار المعلومات
+                    </li>
+                    <li class="nav-item" data-target="progress">
+                        <span class="nav-icon">📊</span> تقدمي
+                    </li>
+                    <li class="nav-item" data-target="achievements">
+                        <span class="nav-icon">🏆</span> إنجازاتي
+                    </li>
+                </ul>
+            </div>
+
+            <div class="main-content">
+                <!-- قسم الترحيب -->
+                <div class="section active" id="welcome">
+                    <div class="welcome-section">
+                        <div class="welcome-icon">🔍</div>
+                        <h2>مرحباً بك في تطبيق "باحث"!</h2>
+                        <p>هنا يمكنك تعلم منهجية البحث العلمي وتصنيف المصادر بطريقة تفاعلية مسلية</p>
+                        
+                        <div class="user-profile">
+                            <div class="avatar">ب</div>
+                            <div>
+                                <h3>الباحث المبتدئ</h3>
+                                <p>النقاط: <span id="user-points">0</span></p>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="start-learning">ابدأ رحلتك التعليمية</button>
+                        <button class="btn btn-secondary" id="quick-quiz">اختبر معلوماتك السريعة</button>
+                    </div>
+                </div>
+
+                <!-- قسم الدروس -->
+                <div class="section" id="lessons">
+                    <h2>الدروس التفاعلية</h2>
+                    <p>اختر درساً للبدء في رحلة التعلم:</p>
+                    
+                    <div class="game-container">
+                        <div class="game-card" data-lesson="1">
+                            <div class="game-icon">📖</div>
+                            <h3>أساسيات البحث العلمي</h3>
+                            <p>تعرف على خطوات البحث العلمي المنهجي</p>
+                        </div>
+                        <div class="game-card" data-lesson="2">
+                            <div class="game-icon">🔍</div>
+                            <h3>أنواع المصادر</h3>
+                            <p>تعلم التمييز بين المصادر الأولية والثانوية</p>
+                        </div>
+                        <div class="game-card" data-lesson="3">
+                            <div class="game-icon">📝</div>
+                            <h3>منهجية التوثيق</h3>
+                            <p>تعلم كيفية توثيق المصادر بأنظمة APA وMLA</p>
+                        </div>
+                        <div class="game-card" data-lesson="4">
+                            <div class="game-icon">⚡</div>
+                            <h3>استراتيجيات البحث</h3>
+                            <p>اكتشف طرق البحث الفعالة في قواعد البيانات</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم الألعاب -->
+                <div class="section" id="games">
+                    <h2>الألعاب والتحديات</h2>
+                    <p>اختبر مهاراتك من خلال هذه الألعاب التعليمية:</p>
+                    
+                    <div class="game-container">
+                        <div class="game-card" data-game="1">
+                            <div class="game-icon">🎯</div>
+                            <h3>صائد المصادر</h3>
+                            <p>تمييز المصادر الموثوقة من غير الموثوقة</p>
+                        </div>
+                        <div class="game-card" data-game="2">
+                            <div class="game-icon">🧩</div>
+                            <h3>بناء البحث</h3>
+                            <p>رتب خطوات البحث العلمي بالترتيب الصحيح</p>
+                        </div>
+                        <div class="game-card" data-game="3">
+                            <div class="game-icon">⚔️</div>
+                            <h3>معركة التوثيق</h3>
+                            <p>تحدى زملاءك في سرعة توثيق المراجع</p>
+                        </div>
+                        <div class="game-card" data-game="4">
+                            <div class="game-icon">🔎</div>
+                            <h3>مطاردة الكلمات المفتاحية</h3>
+                            <p>اختر أفضل الكلمات المفتاحية للبحث</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم الاختبار -->
+                <div class="section" id="quiz">
+                    <h2>اختبار المعلومات</h2>
+                    <div class="quiz-container">
+                        <div class="score-display">النقاط: <span id="quiz-score">0</span></div>
+                        
+                        <div id="quiz-content">
+                            <div class="quiz-question" id="question">ما هي الخطوة الأولى في البحث العلمي؟</div>
+                            <div class="quiz-options" id="options">
+                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="next-question" style="display: none;">السؤال التالي</button>
+                        <button class="btn btn-secondary" id="restart-quiz">إعادة الاختبار</button>
+                    </div>
+                </div>
+
+                <!-- قسم التقدم -->
+                <div class="section" id="progress">
+                    <h2>تقدمي في التعلم</h2>
+                    
+                    <div class="progress-container">
+                        <h3>إكمال الدروس</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="lessons-progress"></div>
+                        </div>
+                        <p>60% مكتمل</p>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <h3>إكمال الألعاب</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="games-progress" style="width: 40%;"></div>
+                        </div>
+                        <p>40% مكتمل</p>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <h3>إكمال الاختبارات</h3>
+                        <div class="progress-bar">
+                            <div class="progress" id="quiz-progress" style="width: 75%;"></div>
+                        </div>
+                        <p>75% مكتمل</p>
+                    </div>
+                </div>
+
+                <!-- قسم الإنجازات -->
+                <div class="section" id="achievements">
+                    <h2>إنجازاتي</h2>
+                    
+                    <div class="achievement-list">
+                        <div class="achievement">
+                            <div class="achievement-icon">🥉</div>
+                            <div>
+                                <h3>باحث مبتدئ</h3>
+                                <p>أكمل أول درس تفاعلي</p>
+                            </div>
+                        </div>
+                        <div class="achievement">
+                            <div class="achievement-icon">🥈</div>
+                            <div>
+                                <h3>صائد المصادر</h3>
+                                <p>فاز في لعبة صائد المصادر</p>
+                            </div>
+                        </div>
+                        <div class="achievement">
+                            <div class="achievement-icon">🥇</div>
+                            <div>
+                                <h3>خبير التوثيق</h3>
+                                <p>أكمل جميع دروس التوثيق</p>
+                            </div>
+                        </div>
+                        <div class="achievement">
+                            <div class="achievement-icon">🔍</div>
+                            <div>
+                                <h3>باحث محترف</h3>
+                                <p>احصل على 100 نقطة في الاختبار</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        const quizData = [
+            {
+                question: "ما هي الخطوة الأولى في البحث العلمي؟",
+                options: [
+                    "جمع البيانات",
+                    "تحديد المشكلة",
+                    "كتابة التقرير",
+                    "تحليل النتائج"
+                ],
+                correct: 1
+            },
+            {
+                question: "أي من هذه يعتبر مصدراً أولياً؟",
+                options: [
+                    "كتاب مدرسي",
+                    "مقال في موسوعة",
+                    "رسالة ماجستير",
+                    "مراجعة أدبية"
+                ],
+                correct: 2
+            },
+            {
+                question: "ما الفرق الرئيسي بين APA وMLA؟",
+                options: [
+                    "لا يوجد فرق",
+                    "الألوان المستخدمة",
+                    "طريقة توثيق المراجع",
+                    "عدد الصفحات"
+                ],
+                correct: 2
+            }
+        ];
+
+        // المتغيرات العامة
+        let currentQuizIndex = 0;
+        let userScore = 0;
+        let userPoints = 0;
+
+        // عناصر DOM
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+        const startLearningBtn = document.getElementById('start-learning');
+        const quickQuizBtn = document.getElementById('quick-quiz');
+        const nextQuestionBtn = document.getElementById('next-question');
+        const restartQuizBtn = document.getElementById('restart-quiz');
+        const quizScoreElement = document.getElementById('quiz-score');
+        const userPointsElement = document.getElementById('user-points');
+
+        // تبديل الأقسام
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                
+                // إزالة النشاط من جميع العناصر
+                navItems.forEach(nav => nav.classList.remove('active'));
+                sections.forEach(section => section.classList.remove('active'));
+                
+                // إضافة النشاط للعنصر المحدد
+                item.classList.add('active');
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // بدء التعلم
+        startLearningBtn.addEventListener('click', () => {
+            navItems.forEach(nav => nav.classList.remove('active'));
+            sections.forEach(section => section.classList.remove('active'));
+            
+            document.querySelector('[data-target="lessons"]').classList.add('active');
+            document.getElementById('lessons').classList.add('active');
+        });
+
+        // اختبار سريع
+        quickQuizBtn.addEventListener('click', () => {
+            navItems.forEach(nav => nav.classList.remove('active'));
+            sections.forEach(section => section.classList.remove('active'));
+            
+            document.querySelector('[data-target="quiz"]').classList.add('active');
+            document.getElementById('quiz').classList.add('active');
+            
+            loadQuizQuestion();
+        });
+
+        // تحميل سؤال الاختبار
+        function loadQuizQuestion() {
+            if (currentQuizIndex >= quizData.length) {
+                showQuizResults();
+                return;
+            }
+            
+            const currentQuiz = quizData[currentQuizIndex];
+            const questionElement = document.getElementById('question');
+            const optionsElement = document.getElementById('options');
+            
+            questionElement.textContent = currentQuiz.question;
+            optionsElement.innerHTML = '';
+            
+            currentQuiz.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkAnswer(index));
+                optionsElement.appendChild(optionElement);
+            });
+            
+            nextQuestionBtn.style.display = 'none';
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer(selectedIndex) {
+            const currentQuiz = quizData[currentQuizIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((option, index) => {
+                if (index === currentQuiz.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== currentQuiz.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === currentQuiz.correct) {
+                userScore += 10;
+                userPoints += 10;
+                quizScoreElement.textContent = userScore;
+                userPointsElement.textContent = userPoints;
+            }
+            
+            nextQuestionBtn.style.display = 'block';
+        }
+
+        // الانتقال للسؤال التالي
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQuizIndex++;
+            loadQuizQuestion();
+        });
+
+        // إعادة الاختبار
+        restartQuizBtn.addEventListener('click', () => {
+            currentQuizIndex = 0;
+            userScore = 0;
+            quizScoreElement.textContent = userScore;
+            loadQuizQuestion();
+        });
+
+        // عرض نتائج الاختبار
+        function showQuizResults() {
+            const quizContent = document.getElementById('quiz-content');
+            quizContent.innerHTML = `
+                <div class="score-display">انتهى الاختبار! نقاطك: ${userScore}/${quizData.length * 10}</div>
+                <h3>${userScore >= quizData.length * 7 ? '🎉 ممتاز! أداء رائع' : '👍 جيد، يمكنك التحسين'}</h3>
+                <p>${userScore >= quizData.length * 7 ? 
+                    'أنت على الطريق الصحيح لتصبح باحثاً محترفاً!' : 
+                    'استمر في التعلم لتطوير مهاراتك البحثية'}</p>
+            `;
+        }
+
+        // تحميل السؤال الأول عند فتح صفحة الاختبار
+        document.querySelector('[data-target="quiz"]').addEventListener('click', () => {
+            if (currentQuizIndex === 0) {
+                loadQuizQuestion();
+            }
+        });
+
+        // تفعيل أزرار الدروس والألعاب
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', function() {
+                alert(`تم فتح ${this.querySelector('h3').textContent}`);
+                // هنا يمكن إضافة منطق التطبيق الفعلي
+            });
+        });
+
+        // تحميل السؤال الأول عند البدء
+        window.onload = function() {
+            userPointsElement.textContent = userPoints;
+        };
+    </script>
+</body>
+</html>
